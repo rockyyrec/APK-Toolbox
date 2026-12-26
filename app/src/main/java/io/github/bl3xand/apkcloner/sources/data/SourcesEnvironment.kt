@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.icu.text.PluralRules
 import android.os.Build
+import androidx.appcompat.app.AppCompatDelegate
 import io.github.bl3xand.apkcloner.BuildConfig
 import io.github.bl3xand.apkcloner.sources.core.Platform
 import io.github.bl3xand.apkcloner.sources.core.SourceEnv
@@ -53,7 +54,11 @@ object SourcesEnvironment {
      * is "pt-rBR" here while the system reports the language "pt" and the country "BR".
      */
     private fun loadTexts(context: Context) {
-        val locale = context.resources.configuration.locales[0]
+        // The language chosen in Settings wins over the context's own: on Android 12 and lower
+        // the application context still reports the system language, so reading the locale from
+        // it alone would keep these texts in the system language after an in-app change.
+        val chosen = AppCompatDelegate.getApplicationLocales()
+        val locale = if (!chosen.isEmpty) chosen[0]!! else context.resources.configuration.locales[0]
         val language = when {
             locale.language == "pt" && locale.country == "BR" -> "pt-rBR"
             else -> locale.language
@@ -83,7 +88,7 @@ object SourcesEnvironment {
     }
 
     /** Re-reads the catalogue after a locale change. */
-    fun refresh(context: Context) = loadTexts(context.applicationContext)
+    fun refresh(context: Context) = loadTexts(context)
 
     private fun lookup(key: String): Any? = own.opt(key) ?: texts.opt(key) ?: fallback.opt(key)
 

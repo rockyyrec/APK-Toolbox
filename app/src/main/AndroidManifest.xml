@@ -106,6 +106,19 @@
                 android:resource="@xml/sources_file_paths" />
         </provider>
 
+        <!-- Lets AndroidX store the in-app language choice on Android 12 and lower, where the
+             system has no per-app language storage of its own. Without this the choice made in
+             Settings is lost as soon as the activity is recreated and the app falls back to the
+             system language. The service itself never runs; AppCompat only reads the metadata. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
         <!-- Lets Shizuku deliver its binder to this app; used for the optional Shizuku install method. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
