@@ -38,6 +38,9 @@ object PatchOptionKeys {
     const val HIDE_STATUS_BAR = "hideStatusBar"
     const val SHOW_STATUS_BAR = "showStatusBar"
 
+    // Network
+    const val CLEARTEXT_TRAFFIC = "cleartextTraffic"
+
     // Device identity
     const val ENABLE_ANDROID_ID = "enableAndroidId"
     const val ANDROID_ID_VALUE = "androidIdValue"
@@ -205,6 +208,7 @@ class UniversalPatchOptions(private val values: Map<String, String> = emptyMap()
 
     val gmsCoreVendor: String get() = raw(PatchOptionKeys.GMS_CORE_VENDOR) ?: "app.revanced.android.gms"
     val mainActivityName: String? get() = raw(PatchOptionKeys.MAIN_ACTIVITY_NAME)
+    val cleartextTraffic: Boolean get() = bool(PatchOptionKeys.CLEARTEXT_TRAFFIC, false)
 
     val manualCertSha1: String? get() = raw(PatchOptionKeys.MANUAL_CERT_SHA1)?.takeIf { it.matches(Regex("[0-9a-fA-F]{40}")) }
     val manualCertSha256: String? get() = raw(PatchOptionKeys.MANUAL_CERT_SHA256)?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }

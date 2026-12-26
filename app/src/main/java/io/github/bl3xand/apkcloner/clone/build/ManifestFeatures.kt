@@ -32,6 +32,8 @@ data class ManifestFeatures(
     // overrideCertificatePinning
     val networkSecurityConfig: Boolean = false,
     val networkSecurityConfigName: String = "network_security_config",
+    // Cleartext HTTP traffic (http:// instead of https://)
+    val cleartextTraffic: Boolean = false,
     // Application class for the startup hook when the original declares none.
     val startupHelperApplication: Boolean = false,
 ) {
@@ -41,5 +43,5 @@ data class ManifestFeatures(
             systemBarsFlags == 0 && toastMessage == null && gmsVendor == null && gmsAddPermissions.isEmpty() &&
             gmsAddQueries.isEmpty() && gmsMetaData.isEmpty() && !networkSecurityConfig &&
             !startupHelperApplication && updatePermissionsOnRename && updateProvidersOnRename &&
-            !blockPackageReplaced
+            !blockPackageReplaced && !cleartextTraffic
 }

@@ -176,6 +176,7 @@ class ApkCloner(private val context: Context) {
                 val manifestWithResources = if (!features.isEmpty || request.hasUniversalPatches) {
                     UniversalResources.prepareNetworkSecurityConfig(
                         ZipFile(apk), universalManifest, resourceReplacements,
+                        features.cleartextTraffic,
                     )
                 } else universalManifest
 
@@ -362,6 +363,7 @@ class ApkCloner(private val context: Context) {
             gmsMetaData = gmsMetaData,
             networkSecurityConfig = PatchIds.OVERRIDE_CERTIFICATE_PINNING in active,
             networkSecurityConfigName = "network_security_config",
+            cleartextTraffic = opt.cleartextTraffic,
             startupHelperApplication = startupHelperApplication,
         )
     }

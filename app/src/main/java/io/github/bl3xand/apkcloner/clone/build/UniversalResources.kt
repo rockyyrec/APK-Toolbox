@@ -15,11 +15,15 @@ object UniversalResources {
      * the default config), links it from the manifest and adds the resource-table entry when a
      * config had to be created. Mutates [replacements] with any replaced/added entries and
      * returns the possibly-updated manifest bytes.
+     *
+     * [cleartextTrafficPermitted] allows cleartext HTTP traffic for the clone, needed by apps
+     * that still talk to plain-HTTP backends.
      */
     fun prepareNetworkSecurityConfig(
         zip: ZipFile,
         manifest: ByteArray,
         replacements: MutableMap<String, ByteArray>,
+        cleartextTrafficPermitted: Boolean = false,
     ): ByteArray {
         val ref = UniversalManifest.networkSecurityConfigReference(manifest)
         val tableBytes = try {
@@ -87,11 +91,16 @@ object UniversalResources {
         } catch (_: Throwable) { null }
     }
 
-    fun defaultNetworkSecurityConfig(): ByteArray {
+    fun defaultNetworkSecurityConfig(cleartextTrafficPermitted: Boolean = false): ByteArray {
         val doc = ResXmlDocument()
         val root = doc.newElement("network-security-config")
-        addTrustSection(root, "base-config")
-        addTrustSection(root, "debug-overrides")
+        val base = root.newElement("base-config")
+        if (cleartextTrafficPermitted) {
+            base.getOrCreateAttribute(null, null, "cleartextTrafficPermitted", 0).setValueAsString("true")
+        }
+        ensureTrustAnchors(base)
+        val debug = root.newElement("debug-overrides")
+        ensureTrustAnchors(debug)
         doc.refreshFull()
         return doc.bytes
     }
