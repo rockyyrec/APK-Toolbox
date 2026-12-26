@@ -190,6 +190,10 @@ object UniversalManifest {
             addAll(f.gmsAddQueries)
             if (fullVendor != null) add(fullVendor)
         }
+        // Always keep Google Play Services and GSF visible so a renamed clone does not break
+        // apps that depend on them ("Google Play Services is not available").
+        allQueries.add("com.google.android.gms")
+        allQueries.add("com.google.android.gsf")
         if (allQueries.isNotEmpty()) {
             val queries = root.listElements("queries").firstOrNull() ?: run {
                 val q = root.newElement("queries")

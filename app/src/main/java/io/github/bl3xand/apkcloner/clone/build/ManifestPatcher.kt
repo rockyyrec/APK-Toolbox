@@ -148,7 +148,16 @@ class ManifestPatcher(
                     tag == "category" && name == "name" && value in LAUNCHER_CATEGORIES ->
                         if (componentLabel >= 0) launcherLabels += componentLabel
                     tag == "provider" && name == "authorities" ->
-                        if (!keepPackage && updateProviders) setString(attr, value.split(';').joinToString(";") { rename(it.trim()) })
+                        if (!keepPackage && updateProviders) {
+                            setString(attr, value.split(';').joinToString(";") { part ->
+                                val trimmed = part.trim()
+                                // Never rename GMS authorities: they must keep pointing at Google Play Services,
+                                // otherwise the clone crashes with "Google Play Services is not available".
+                                if (trimmed.contains("com.google.android.gms") ||
+                                    trimmed.contains("com.google.android.gsf")) trimmed
+                                else rename(trimmed)
+                            })
+                        }
                     // Class names are resolved against the manifest package. Relative names are
                     // pinned to the ORIGINAL package; fully-qualified names keep the ORIGINAL
                     // package. Either way the component keeps pointing at the class where it lives
