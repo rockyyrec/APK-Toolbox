@@ -186,10 +186,9 @@ object UniversalManifest {
             }
         }
 
-        val allQueries = buildList {
-            addAll(f.gmsAddQueries)
-            if (fullVendor != null) add(fullVendor)
-        }
+        val allQueries = mutableListOf<String>()
+        allQueries.addAll(f.gmsAddQueries)
+        if (fullVendor != null) allQueries.add(fullVendor)
         // Always keep Google Play Services and GSF visible so a renamed clone does not break
         // apps that depend on them ("Google Play Services is not available").
         allQueries.add("com.google.android.gms")
