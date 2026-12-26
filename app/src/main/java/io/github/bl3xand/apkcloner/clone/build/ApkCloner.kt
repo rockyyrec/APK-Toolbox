@@ -247,7 +247,7 @@ class ApkCloner(private val context: Context) {
         inspection: ManifestInspection?,
     ): String {
         val option = request.universalOptions.packageName
-        if (option != null && option.isNotBlank() && option in CloneRequest.PACKAGE_NAME) {
+        if (option != null && option.isNotBlank() && CloneRequest.PACKAGE_NAME.matches(option)) {
             if (option != clonePackage) AppLog.info("changePackageName: $clonePackage -> $option")
             return option
         }
@@ -298,10 +298,10 @@ class ApkCloner(private val context: Context) {
 
         // System bars: flags combined from patch ids and the equivalent options.
         var systemBarsFlags = 0
-        if (PatchIds.HIDE_NAVIGATION_BAR in active || opt.hideNav) systemBarsFlags or= 1
-        if (PatchIds.IMMERSIVE_FULLSCREEN in active || opt.immersive) systemBarsFlags or= 1
-        if (PatchIds.HIDE_NAVIGATION_BAR in active || opt.hideNav) systemBarsFlags or= 1
-        if (PatchIds.SHOW_STATUS_BAR in active || opt.showStatus) systemBarsFlags or= 4
+        if (PatchIds.HIDE_NAVIGATION_BAR in active || opt.hideNav) systemBarsFlags = systemBarsFlags or 1
+        if (PatchIds.IMMERSIVE_FULLSCREEN in active || opt.immersive) systemBarsFlags = systemBarsFlags or 1
+        if (PatchIds.HIDE_NAVIGATION_BAR in active || opt.hideNav) systemBarsFlags = systemBarsFlags or 1
+        if (PatchIds.SHOW_STATUS_BAR in active || opt.showStatus) systemBarsFlags = systemBarsFlags or 4
 
         // GMS: permissions, queries and metadata.
         val gmsVendor = if (PatchIds.GMS_CORE_SUPPORT in active) opt.gmsCoreVendor else null
