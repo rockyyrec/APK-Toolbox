@@ -65,11 +65,18 @@ jobs:
           keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEY_STORE_PASSWORD" -alias "$ALIAS" >/dev/null
           echo "Signing key restored and verified for alias: $ALIAS"
 
-      - name: Build arm64 release APK
+      - name: Run keystore import tests
         shell: bash
         run: |
           set -euo pipefail
           chmod +x gradlew
+          ./gradlew testDebugUnitTest -Parm64Only=true --stacktrace \
+            --tests "io.github.bl3xand.apkcloner.clone.build.KeystoreImportTest"
+
+      - name: Build arm64 release APK
+        shell: bash
+        run: |
+          set -euo pipefail
           ./gradlew assembleRelease -Parm64Only=true --stacktrace
 
       - name: Verify APK signature

@@ -70,24 +70,13 @@ class SigningKeys private constructor(private val context: Context) {
         store(SigningKey(pair.private, certificate))
     }
 
-    /** Reads a key from a PKCS#12 or BKS keystore. [alias] may be blank to take the first key entry. */
+    /**
+     * Reads a key from a JKS, PKCS#12 or BKS keystore. [alias] may be blank to take the first
+     * key entry, and is matched case-insensitively.
+     */
     fun import(input: InputStream, password: CharArray, alias: String) {
-        val bytes = input.readBytes()
-        var failure: Exception? = null
-        for (type in listOf("PKCS12", "BKS")) {
-            try {
-                val keystore = KeyStore.getInstance(type).apply { load(ByteArrayInputStream(bytes), password) }
-                val entryAlias = alias.ifBlank { keystore.aliases().asSequence().firstOrNull(keystore::isKeyEntry) }
-                    ?: error("The keystore has no key entries")
-                val key = keystore.getKey(entryAlias, password) as? PrivateKey ?: error("No private key under \"$entryAlias\"")
-                val certificate = keystore.getCertificate(entryAlias) as? X509Certificate ?: error("No certificate under \"$entryAlias\"")
-                store(SigningKey(key, certificate))
-                return
-            } catch (e: Exception) {
-                failure = e
-            }
-        }
-        throw failure ?: IllegalStateException("Unsupported keystore")
+        val imported = KeystoreImport.parse(input.readBytes(), password, alias)
+        store(SigningKey(imported.privateKey, imported.certificate))
     }
 
     /** Writes the user's own key as a password-protected PKCS#12 keystore, for safekeeping. */
@@ -138,7 +127,7 @@ class SigningKeys private constructor(private val context: Context) {
             val keyBytes = ByteArray(input.readInt()).also(input::readFully)
             val certificateBytes = ByteArray(input.readInt()).also(input::readFully)
             SigningKey(
-                KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyBytes)),
+                KeystoreImport.privateKeyFromPkcs8(keyBytes),
                 CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(certificateBytes)) as X509Certificate,
             )
         }
