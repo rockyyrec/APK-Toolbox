@@ -132,7 +132,13 @@ class ApkCloner(private val context: Context) {
                             ZipFile(apk).use { zip ->
                                 zip.getInputStream(entry).use { input ->
                                     val header = ByteArray(92)
-                                    input.readNBytes(header, 0, 92)
+                                    // readNBytes is API 24+; read manually for broad compatibility.
+                                    var read = 0
+                                    while (read < header.size) {
+                                        val n = input.read(header, read, header.size - read)
+                                        if (n < 0) break
+                                        read += n
+                                    }
                                     ((header[91].toLong() and 0xff) shl 24) or ((header[90].toLong() and 0xff) shl 16) or
                                         ((header[89].toLong() and 0xff) shl 8) or (header[88].toLong() and 0xff)
                                 }.toInt()
