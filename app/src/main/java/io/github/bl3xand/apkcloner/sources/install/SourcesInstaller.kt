@@ -767,7 +767,8 @@ class SourcesInstaller private constructor(private val context: Context) {
         val info = installed.applicationInfo ?: return@withContext false
         // The dex patches of the build that is on the device. A rebuild from itself reuses its
         // dex as it is, so the settings and the APK may not disagree about what is on.
-        if (ApkCloner.readMetadata(info.sourceDir)?.patches != app.clonePatches) return@withContext false
+        val installedMetadata = ApkCloner.readMetadata(info.sourceDir)
+        if (installedMetadata?.patches != app.clonePatches || installedMetadata.patchOptions != app.clonePatchOptions) return@withContext false
         val cloner = ApkCloner(context)
         val key = installed.currentSigners.firstNotNullOfOrNull { cloner.keys.matching(it.toByteArray()) }
             ?: return@withContext false
@@ -778,7 +779,7 @@ class SourcesInstaller private constructor(private val context: Context) {
             val name = app.settings.getStringOrNull(SettingKeys.CLONE_NAME)?.takeIf { it.isNotBlank() }
             val base = cloner.recloneBase(
                 File(info.sourceDir), manifest.readBytes(),
-                CloneRequest(emptyList(), target, name, key, null, removed, app.clonePatches),
+                CloneRequest(emptyList(), target, name, key, null, removed, app.clonePatches, app.clonePatchOptions),
                 cloneDir(id),
             )
             val pretendPlay = settings.shizukuPretendToBeGooglePlay || app.settings.getBool(SettingKeys.PRETEND_GOOGLE_PLAY)
@@ -862,7 +863,7 @@ class SourcesInstaller private constructor(private val context: Context) {
         AppLog.info("Building ${app.id} ${app.latestVersion} as the clone $target, without: ${removed.sorted().joinToString().ifEmpty { "-" }}, with patches: ${app.clonePatches.sorted().joinToString().ifEmpty { "-" }}")
         val name = app.settings.getStringOrNull(SettingKeys.CLONE_NAME)?.takeIf { it.isNotBlank() }
         keepOriginalManifest(app, apks.first(), info?.versionCode ?: 0)
-        return cloner.clone(CloneRequest(apks, target, name, key, icon, removed, app.clonePatches), cloneDir(app.id)) { percent ->
+        return cloner.clone(CloneRequest(apks, target, name, key, icon, removed, app.clonePatches, app.clonePatchOptions), cloneDir(app.id)) { percent ->
             // The build phase takes the download's place in the row: 90 is where the download
             // left it, the build fills the rest of the way to 99; 100 is only the install.
             repo.setDownload(app.id, DownloadState(90.0 + percent * 0.09))

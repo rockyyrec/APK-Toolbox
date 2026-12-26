@@ -96,8 +96,8 @@ object SignatureSpoof {
     /** The dex format's hard ceiling on method references - the helper must fit under it. */
     private const val METHOD_IDS_LIMIT = 65_536
 
-    /** The methods the helper class itself brings (get/component/applicationInfo/packageName, x2 flag types each + clinit). */
-    private const val HELPER_METHODS = 10
+    /** The methods the helper class itself brings (get, packageName, and component/applicationInfo x2 flag types). */
+    private const val HELPER_METHODS = 12
 
     /**
      * Patches [data] (the bytes of one dex file) so getPackageInfo results carry [certificateDer]
@@ -128,11 +128,12 @@ object SignatureSpoof {
      * methods there overflows the method table, failing the write and stripping the helper
      * from a clone whose other dexes already call it. Null when every dex is at the limit.
      */
-    fun helperDex(dexNames: List<String>, methodCounts: List<Int>): String? {
+    fun helperDex(dexNames: List<String>, methodCounts: List<Int>, extraMethods: Int = 0): String? {
         if (dexNames.isEmpty() || dexNames.size != methodCounts.size) return null
+        val needed = HELPER_METHODS + extraMethods
         val primary = dexNames.indexOfFirst { it == PRIMARY_DEX }
-        if (primary >= 0 && methodCounts[primary] + HELPER_METHODS <= METHOD_IDS_LIMIT) return PRIMARY_DEX
-        return dexNames.withIndex().filter { methodCounts[it.index] + HELPER_METHODS <= METHOD_IDS_LIMIT }
+        if (primary >= 0 && methodCounts[primary] + needed <= METHOD_IDS_LIMIT) return PRIMARY_DEX
+        return dexNames.withIndex().filter { methodCounts[it.index] + needed <= METHOD_IDS_LIMIT }
             .minByOrNull { methodCounts[it.index] }?.value
     }
 

@@ -28,6 +28,7 @@ class ApkSource(
         key: SigningKey? = null,
         removedPermissions: Set<String> = emptySet(),
         patches: Set<String> = emptySet(),
+        patchOptions: Map<String, String> = emptyMap(),
     ) = CloneRequest(
         apks = apkPaths.map(::File),
         newPackage = newPackage,
@@ -36,5 +37,6 @@ class ApkSource(
         badgeIconOf = appInfo.takeIf { badgeIcon },
         removedPermissions = removedPermissions,
         patches = patches,
+        patchOptions = patchOptions,
     )
 }

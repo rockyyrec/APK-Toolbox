@@ -39,6 +39,15 @@ class ManifestPatcher(
      * from the clone, crashing libraries that bootstrap from its metadata.
      */
     private val addOriginalToQueries: Boolean = false,
+    /**
+     * When false, sharedUserId/permission declarations are NOT renamed along with the package -
+     * they keep their original names so inter-app contracts under the old name survive.
+     */
+    private val updatePermissions: Boolean = true,
+    /**
+     * When false, provider authorities are NOT renamed along with the package.
+     */
+    private val updateProviders: Boolean = true,
 ) {
     /** When [keepPackage], resources.arsc keeps the original package name as well. */
     val keepResourceTable: Boolean get() = keepPackage
@@ -134,11 +143,12 @@ class ManifestPatcher(
                     // becomes a second base ("Split null was defined multiple times").
                     !isSplitApk && tag == "manifest" && (name == "split" || name == "splitTypes" || name == "requiredSplitTypes")
                         -> setString(attr, "")
-                    tag == "manifest" && name == "sharedUserId" -> if (!keepPackage) setString(attr, rename(value))
+                    tag == "manifest" && name == "sharedUserId" ->
+                        if (!keepPackage && updatePermissions) setString(attr, rename(value))
                     tag == "category" && name == "name" && value in LAUNCHER_CATEGORIES ->
                         if (componentLabel >= 0) launcherLabels += componentLabel
                     tag == "provider" && name == "authorities" ->
-                        if (!keepPackage) setString(attr, value.split(';').joinToString(";") { rename(it.trim()) })
+                        if (!keepPackage && updateProviders) setString(attr, value.split(';').joinToString(";") { rename(it.trim()) })
                     // Class names are resolved against the manifest package. Relative names are
                     // pinned to the ORIGINAL package; fully-qualified names keep the ORIGINAL
                     // package. Either way the component keeps pointing at the class where it lives
@@ -150,7 +160,7 @@ class ManifestPatcher(
                         qualify(value).let { if (it != value) setString(attr, it) }
                     name == "name" && (tag in PERMISSION_DECLARATIONS || tag in PERMISSION_USES) ||
                         name in PERMISSION_ATTRS ->
-                        if (value in declared) setString(attr, rename(value))
+                        if (updatePermissions && value in declared) setString(attr, rename(value))
                 }
             }
         }

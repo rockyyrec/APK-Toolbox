@@ -235,4 +235,116 @@
     <string name="clone_permission_absent">Not asked for by this version. Stays off if it comes back.</string>
     <string name="clone_permission_new">New in this version</string>
     <string name="button_done">Done</string>
+
+    <!-- Universal patches (Lustx + Morphe-custom) labels and notes -->
+    <string name="clone_patch_remove_pair_ip">Remove PairIP</string>
+    <string name="clone_patch_remove_pair_ip_note">Strips PairIP license checks: VMRunner, SignatureCheck, StartupLauncher, LicenseClient and ResponseValidator.</string>
+
+    <string name="clone_patch_root_beer_bypass">RootBeer bypass</string>
+    <string name="clone_patch_root_beer_bypass_note">Makes RootBeer and RootBeerNative root checks return false.</string>
+
+    <string name="clone_patch_spoof_rooted_environment">Spoof rooted environment</string>
+    <string name="clone_patch_spoof_rooted_environment_note">Named root/su methods return true; Build tags/user/host look like a rooted test build.</string>
+
+    <string name="clone_patch_bypass_root_emulator">Bypass root and emulator checks</string>
+    <string name="clone_patch_bypass_root_emulator_note">Methods whose names mention root/magisk/superuser or emulator/qemu return the safe result.</string>
+
+    <string name="clone_patch_allow_text_selection">Allow text selection</string>
+    <string name="clone_patch_allow_text_selection_note">Forces setTextIsSelectable and setLongClickable to true on text views.</string>
+
+    <string name="clone_patch_allow_screenshots">Allow screenshots</string>
+    <string name="clone_patch_allow_screenshots_note">Clears Window FLAG_SECURE so screenshots are allowed.</string>
+
+    <string name="clone_patch_bypass_screenshot">Bypass screenshot detection</string>
+    <string name="clone_patch_bypass_screenshot_note">Screenshot-related callbacks return the safe result.</string>
+
+    <string name="clone_patch_allow_screen_recording">Allow screen recording</string>
+    <string name="clone_patch_allow_screen_recording_note">Screen-recording callbacks return the safe result.</string>
+
+    <string name="clone_patch_bypass_screen_recording">Bypass screen-recording detection</string>
+    <string name="clone_patch_bypass_screen_recording_note">Screen-recording checks return the safe result.</string>
+
+    <string name="clone_patch_hide_app_icon">Hide app icon</string>
+    <string name="clone_patch_hide_app_icon_note">Changes launcher categories from LAUNCHER to DEFAULT so the clone disappears from the launcher.</string>
+
+    <string name="clone_patch_rename_app_label">Rename app label</string>
+    <string name="clone_patch_rename_app_label_note">Sets the application and launcher-activity label to the custom name.</string>
+
+    <string name="clone_patch_disable_boot_start">Disable boot start</string>
+    <string name="clone_patch_disable_boot_start_note">Removes boot-completed and package-replaced receivers/actions.</string>
+
+    <string name="clone_patch_skip_splash">Skip splash</string>
+    <string name="clone_patch_skip_splash_note">Shortens splash/launch animations and delayed UI transitions.</string>
+
+    <string name="clone_patch_custom_font">Custom font</string>
+    <string name="clone_patch_custom_font_note">Rewrites Typeface.create(String,int) calls to the chosen font family.</string>
+
+    <string name="clone_patch_force_refresh_rate">Force refresh rate</string>
+    <string name="clone_patch_force_refresh_rate_note">Replaces Surface.setFrameRate arguments with the target Hz.</string>
+
+    <string name="clone_patch_hide_navigation_bar">Hide navigation bar</string>
+    <string name="clone_patch_hide_navigation_bar_note">Hides the system navigation bar through the bundled SystemBars helper.</string>
+
+    <string name="clone_patch_show_status_bar">Show status bar</string>
+    <string name="clone_patch_show_status_bar_note">Shows the system status bar through the bundled SystemBars helper.</string>
+
+    <string name="clone_patch_immersive_fullscreen">Immersive fullscreen</string>
+    <string name="clone_patch_immersive_fullscreen_note">Hides navigation and status bars through the bundled SystemBars helper.</string>
+
+    <string name="clone_patch_toast_on_launch">Toast on launch</string>
+    <string name="clone_patch_toast_on_launch_note">Shows a toast when the app starts, through the bundled PatchHooks helper.</string>
+
+    <string name="clone_patch_change_version">Change version</string>
+    <string name="clone_patch_change_version_note">Sets versionName and versionCode in the manifest and BuildConfig.</string>
+
+    <string name="clone_patch_change_package_name">Change package name</string>
+    <string name="clone_patch_change_package_name_note">Renames the package in the manifest, resource table and dex strings.</string>
+
+    <string name="clone_patch_force_offline">Force offline</string>
+    <string name="clone_patch_force_offline_note">Redirects network calls to the bundled SpoofWifiPatch so the app sees no connectivity.</string>
+
+    <string name="clone_patch_spoof_install_source">Spoof install source</string>
+    <string name="clone_patch_spoof_install_source_note">Makes installer-package lookups report the Play Store and package source report 2.</string>
+
+    <string name="clone_patch_spoof_device_identity">Spoof device identity</string>
+    <string name="clone_patch_spoof_device_identity_note">Spoofs Build fields, version, SIM/telephony, MAC addresses, SystemProperties and Settings android_id.</string>
+
+    <string name="clone_patch_spoof_drm_level">Spoof DRM level</string>
+    <string name="clone_patch_spoof_drm_level_note">Reports L1 security level and HDCP V2.2 for MediaDrm queries.</string>
+
+    <string name="clone_patch_strip_vpn_checks">Strip VPN checks</string>
+    <string name="clone_patch_strip_vpn_checks_note">NetworkCapabilities reports no VPN transport and has the not-VPN capability.</string>
+
+    <string name="clone_patch_disable_ads">Disable ads</string>
+    <string name="clone_patch_disable_ads_note">Neutralizes ad SDK load/show/init calls.</string>
+
+    <string name="clone_patch_remove_rate_us">Remove rate us</string>
+    <string name="clone_patch_remove_rate_us_note">Rate/review/In-App-Review methods return the safe result.</string>
+
+    <string name="clone_patch_forced_update_bypass">Forced update bypass</string>
+    <string name="clone_patch_forced_update_bypass_note">Update-check and update-dialog methods return the safe result.</string>
+
+    <string name="clone_patch_telemetry_kill">Kill telemetry</string>
+    <string name="clone_patch_telemetry_kill_note">Telemetry and analytics calls return the safe result.</string>
+
+    <string name="clone_patch_universal_cleanup">Universal cleanup</string>
+    <string name="clone_patch_universal_cleanup_note">Strips Log calls, printStackTrace and Kotlin metadata.</string>
+
+    <string name="clone_patch_fix_firebase_cert_hash">Fix Firebase cert hash</string>
+    <string name="clone_patch_fix_firebase_cert_hash_note">Replaces X-Android-Cert headers and fingerprint hashes with the clone\'s certificate.</string>
+
+    <string name="clone_patch_override_certificate_pinning">Override certificate pinning</string>
+    <string name="clone_patch_override_certificate_pinning_note">Adds a network-security-config trusting user CAs and disables pinning.</string>
+
+    <string name="clone_patch_provide_original_certificate">Provide original certificate</string>
+    <string name="clone_patch_provide_original_certificate_note">Makes the app see the original\'s certificate through metadata.</string>
+
+    <string name="clone_patch_gms_core_support">GMS core support</string>
+    <string name="clone_patch_gms_core_support_note">Rewrites GMS/microG package names, permissions, queries and metadata.</string>
+
+    <string name="clone_patch_remove_privacy_permissions">Remove privacy permissions</string>
+    <string name="clone_patch_remove_privacy_permissions_note">Removes Morphe privacy-group permissions from the manifest.</string>
+
+    <string name="clone_patch_strip_sensitive_permissions">Strip sensitive permissions</string>
+    <string name="clone_patch_strip_sensitive_permissions_note">Removes location, contacts, SMS, phone, sensors, calendar, camera/mic, storage and notifications permissions.</string>
 </resources>

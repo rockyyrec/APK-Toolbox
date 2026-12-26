@@ -375,6 +375,7 @@ class SourcesViewModel(application: Application) : AndroidViewModel(application)
                     .withSetting(SettingKeys.CLONE_BADGE, existing.value.badged)
                     .withSetting(SettingKeys.CLONE_REMOVED_PERMISSIONS, existing.value.removedPermissions.sorted().joinToString(","))
                     .withSetting(SettingKeys.CLONE_PATCHES, existing.value.patches.sorted().joinToString(","))
+                    .withSetting(SettingKeys.CLONE_PATCH_OPTIONS, io.github.bl3xand.apkcloner.clone.dex.PatchOptionsCodec.encode(existing.value.patchOptions))
                     // The clone was made from the original that is installed: what the source
                     // offers has to be signed as that one is, or it is not the same app.
                     .withSetting(SettingKeys.CLONE_SOURCE_SIGNER, certHashesOf(repo.installedInfo(id)).joinToString(","))
@@ -540,6 +541,14 @@ class SourcesViewModel(application: Application) : AndroidViewModel(application)
         // set - so a patch change always fetches the release and builds the clone from it, as
         // for an update. A clone that is only set up is made with the new set when it installs.
         if (patches != app.clonePatches && app.clonePackage != null) obtain(listOf(id))
+    }
+
+    /** Changes only the options of the selected universal patches. */
+    fun setClonePatchOptions(id: String, options: Map<String, String>) = saving {
+        val app = repo.entry(id)?.app ?: return@saving
+        val encoded = io.github.bl3xand.apkcloner.clone.dex.PatchOptionsCodec.encode(options)
+        repo.saveApps(listOf(app.withSetting(SettingKeys.CLONE_PATCH_OPTIONS, encoded)))
+        if (options != app.clonePatchOptions && app.clonePackage != null) obtain(listOf(id))
     }
 
     /** Whether [packageName] cannot be the clone of [id]: another app has it, tracked or installed. */

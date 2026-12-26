@@ -44,6 +44,9 @@ class CloneController(
     /** Patches ticked for the clone being made; forgotten when another app is picked. */
     var patches: Set<String> = emptySet()
 
+    /** Options of the universal patches ticked for the clone being made. */
+    var patchOptions: Map<String, String> = emptyMap()
+
     /**
      * Package and app name to offer for a new clone of [source]: `.clone` and "Clone", or the
      * first numbered variant that is not installed yet, so an app can be cloned more than once.
@@ -66,6 +69,7 @@ class CloneController(
         selected = source
         removedPermissions = emptySet()
         patches = emptySet()
+        patchOptions = emptyMap()
         _state.value = CloneState.Idle
         events.tryEmit(MainEvent.SourceReady(source))
     }
@@ -89,7 +93,13 @@ class CloneController(
         }
     }
 
-    fun start(newPackage: String, newLabel: String, badgeIcon: Boolean, patches: Set<String> = emptySet()) {
+    fun start(
+        newPackage: String,
+        newLabel: String,
+        badgeIcon: Boolean,
+        patches: Set<String> = emptySet(),
+        patchOptions: Map<String, String> = emptyMap(),
+    ) {
         val source = selected ?: return
         if (_state.value is CloneState.Running) return
         _state.value = CloneState.Running(0)
@@ -99,7 +109,7 @@ class CloneController(
                     AppLog.info("Cloning ${source.packageName} ${source.versionName.orEmpty()} as $newPackage (${source.apkPaths.size} files)")
                     if (removedPermissions.isNotEmpty()) AppLog.info("Clone is made without: ${removedPermissions.joinToString()}")
                     if (patches.isNotEmpty()) AppLog.info("Clone is made with patches: ${patches.joinToString()}")
-                    val request = source.cloneRequest(newPackage, newLabel, badgeIcon, removedPermissions = removedPermissions, patches = patches)
+                    val request = source.cloneRequest(newPackage, newLabel, badgeIcon, removedPermissions = removedPermissions, patches = patches, patchOptions = patchOptions)
                     val startedAt = System.currentTimeMillis()
                     CloneState.Done(cloner.clone(request, sheetOutput) { percent ->
                         _state.value = CloneState.Running(percent)

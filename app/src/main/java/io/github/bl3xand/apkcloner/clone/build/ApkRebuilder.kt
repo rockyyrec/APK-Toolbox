@@ -15,6 +15,15 @@ import java.util.zip.ZipOutputStream
 /**
  * Copies an APK entry by entry, swapping in a patched manifest and renaming the package of the
  * resource table to match. The result is unsigned.
+ *
+ * [prePatchedManifest] when non-null is the manifest bytes already patched by the base
+ * ManifestPatcher plus any universal manifest/resource mutations, and is written straight into
+ * the target instead of patching [source]'s entry again. [replacements] swaps whole entries by
+ * name (e.g. a rewritten resources.arsc or res/xml config) and keeps them STORED with their own
+ * size and CRC. [extraEntry] is evaluated after the manifest was patched, so it may depend on
+ * the patcher. With [originalManifest] that is what gets patched instead of the manifest in
+ * [source] - for a source that is a clone already, whose own manifest no longer has what the
+ * original had.
  */
 object ApkRebuilder {
 
@@ -26,6 +35,19 @@ object ApkRebuilder {
     private const val NATIVE_LIBRARY_ALIGNMENT = 16384
     private const val DEFAULT_ALIGNMENT = 4
     private val SIGNATURE_FILE = Regex("META-INF/([^/]+\\.(SF|RSA|DSA|EC)|MANIFEST\\.MF)", RegexOption.IGNORE_CASE)
+    private val CLEANUP_ENTRY = Regex(
+        "META-INF/(" +
+            "[^/]+\\.(SF|RSA|DSA|EC)|" +
+            "MANIFEST\\.MF|" +
+            "apkclon|" +
+            "\\.version|" +
+            "DEPENDENCIES|" +
+            "DebugProbesKt\\.bin|" +
+            "kotlin-tooling-metadata\\.json|" +
+            ".*\\.kotlin_module" +
+            ")",
+        RegexOption.IGNORE_CASE,
+    )
 
     /**
      * [replacements] swaps whole entries by name. [extraEntry] is evaluated after the manifest
@@ -40,6 +62,7 @@ object ApkRebuilder {
         replacements: Map<String, ByteArray>,
         extraEntry: (() -> Pair<String, ByteArray>)?,
         originalManifest: ByteArray? = null,
+        prePatchedManifest: ByteArray? = null,
         dexPatcher: ((name: String, data: ByteArray, onPass: () -> Unit) -> ByteArray)? = null,
         onStep: (() -> Unit)? = null,
     ) {
@@ -48,8 +71,10 @@ object ApkRebuilder {
             ZipOutputStream(counter).use { out ->
                 val seen = HashSet<String>()
                 // Patched up front: the resource table needs the old package name, and nothing
-                // says the manifest comes before it in the archive.
-                val manifest = zip.getEntry(MANIFEST)?.let { entry ->
+                // says the manifest comes before it in the archive. A pre-patched manifest wins
+                // over patching again - the universal pipeline applies ARSCLib mutations after
+                // the base rewrite and hands the result in.
+                val manifest = prePatchedManifest ?: zip.getEntry(MANIFEST)?.let { entry ->
                     patcher.patch(originalManifest ?: zip.getInputStream(entry).use { it.readBytes() })
                 }
                 require(manifest != null) { "No AndroidManifest.xml in ${source.name}" }
@@ -57,7 +82,7 @@ object ApkRebuilder {
                 onStep?.invoke()
                 for (entry in zip.entries()) {
                     if (entry.isDirectory || !seen.add(entry.name)) continue
-                    if (SIGNATURE_FILE.matches(entry.name) || entry.name.startsWith("META-INF/apkclon")) continue
+                    if (SIGNATURE_FILE.matches(entry.name) || CLEANUP_ENTRY.matches(entry.name)) continue
 
                     val copy = ZipEntry(entry.name).apply { if (entry.time != -1L) time = entry.time }
                     if (entry.name == MANIFEST) {
@@ -67,19 +92,37 @@ object ApkRebuilder {
                         // Same size and place as before; only the package name inside changes. When the
                         // clone keeps the original package name, the table keeps it too, so
                         // getIdentifier(name, type, getPackageName()) still resolves against the original
-                        // package.
-                        fun renamed(to: OutputStream) = zip.getInputStream(entry).use {
-                            val toPackage = if (patcher.keepResourceTable) patcher.oldPackage else patcher.newPackage
-                            ResourceTableRenamer.copy(it, to, patcher.oldPackage, toPackage)
+                        // package. A replacement produced by UniversalResources (a created NSC entry)
+                        // takes precedence: it is written as-is, STORED with its own CRC.
+                        val replacement = replacements[ResourceTableRenamer.ENTRY]
+                        if (replacement != null) {
+                            if (entry.method == ZipEntry.STORED) {
+                                val checksum = CRC32().apply { replacement.forEach { update(it.toInt()) } }
+                                copy.storedAt(counter.count, replacement.size.toLong(), checksum.value)
+                            }
+                            out.putNextEntry(copy)
+                            out.write(replacement)
+                        } else {
+                            fun renamed(to: OutputStream) = zip.getInputStream(entry).use {
+                                val toPackage = if (patcher.keepResourceTable) patcher.oldPackage else patcher.newPackage
+                                ResourceTableRenamer.copy(it, to, patcher.oldPackage, toPackage)
+                            }
+                            if (entry.method == ZipEntry.STORED) {
+                                val checksum = CRC32()
+                                renamed(CheckedOutputStream(Discard, checksum))
+                                copy.storedAt(counter.count, entry.size, checksum.value)
+                            }
+                            out.putNextEntry(copy)
+                            renamed(out)
                         }
-                        if (entry.method == ZipEntry.STORED) {
-                            val checksum = CRC32()
-                            renamed(CheckedOutputStream(Discard, checksum))
-                            copy.storedAt(counter.count, entry.size, checksum.value)
-                        }
-                        out.putNextEntry(copy)
-                        renamed(out)
                     } else if (entry.name in replacements) {
+                        // A replacement entry (e.g. res/xml/network_security_config.xml) is written
+                        // verbatim, stored with its own size and CRC so aapt/apk readers trust it.
+                        if (entry.method == ZipEntry.STORED) {
+                            val data = replacements.getValue(entry.name)
+                            val checksum = CRC32().apply { data.forEach { update(it.toInt()) } }
+                            copy.storedAt(counter.count, data.size.toLong(), checksum.value)
+                        }
                         out.putNextEntry(copy)
                         out.write(replacements.getValue(entry.name))
                     } else if (dexPatcher != null && isDexEntry(entry.name)) {

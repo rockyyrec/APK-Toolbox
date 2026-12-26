@@ -26,7 +26,12 @@ class CloneRequest(
      * kept on when the clone is rebuilt or updated.
      */
     val patches: Set<String> = emptySet(),
+    /** Options for the universal patches, keyed by their stable option names ([PatchOptionKeys]). */
+    val patchOptions: Map<String, String> = emptyMap(),
 ) {
+    /** Typed, defaulted view over [patchOptions]. */
+    val universalOptions: UniversalPatchOptions by lazy { UniversalPatchOptions(patchOptions) }
+
     /** The signature-check bypass patch: an app that self-exits on a signature mismatch stays alive. */
     val bypassSignatureCheck: Boolean get() = PatchIds.BYPASS in patches
 
@@ -44,6 +49,12 @@ class CloneRequest(
 
     /** The mimicry patch: the app reports the ORIGINAL's package name about itself (identity spoof). */
     val mimicry: Boolean get() = PatchIds.MIMICRY in patches
+
+    /** Whether any universal patch beyond the four legacy ones is selected. */
+    val hasUniversalPatches: Boolean get() = patches.any { it in PatchIds.UNIVERSAL }
+
+    /** The universal patches selected for this build. */
+    val universalPatches: Set<String> get() = patches.filterTo(LinkedHashSet()) { it in PatchIds.UNIVERSAL }
 
     companion object {
         /** What a package name has to look like for the system to take it. */

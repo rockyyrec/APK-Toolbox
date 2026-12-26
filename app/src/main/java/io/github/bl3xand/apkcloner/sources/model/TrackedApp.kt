@@ -1,5 +1,6 @@
 package io.github.bl3xand.apkcloner.sources.model
 
+import io.github.bl3xand.apkcloner.clone.dex.PatchOptionsCodec
 import io.github.bl3xand.apkcloner.sources.core.NamedUrl
 import io.github.bl3xand.apkcloner.sources.core.Tr
 import java.time.Instant
@@ -79,6 +80,10 @@ data class TrackedApp(
 
     /** Dex patches (PatchIds) the clone of this app is built with. */
     val clonePatches: Set<String> get() = listSetting(SettingKeys.CLONE_PATCHES)
+
+    /** Options selected for the universal patches of this app's clone. */
+    val clonePatchOptions: Map<String, String>
+        get() = PatchOptionsCodec.decode(settings.getStringOrNull(SettingKeys.CLONE_PATCH_OPTIONS))
 
     /** Every permission the user has been shown for this app. */
     val cloneKnownPermissions: Set<String> get() = listSetting(SettingKeys.CLONE_KNOWN_PERMISSIONS)

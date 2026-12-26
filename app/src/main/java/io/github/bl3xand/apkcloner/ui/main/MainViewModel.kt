@@ -155,6 +155,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         rebuildClones(listOf(clone), "Changing the patches (${patches.size} on) of") { it.patchesRequest(patches) }
     }
 
+    /** Re-builds a clone with [options] changed, keeping its picked patch set. */
+    fun setClonePatchOptions(clone: CloneInfo, options: Map<String, String>) {
+        if (options == clone.patchOptions) return
+        rebuildClones(listOf(clone), "Changing the patch options of") { it.optionsRequest(options) }
+    }
+
     /** Files a clone under [categories]; a clone that a source keeps current is filed there instead. */
     fun setCloneCategories(clone: CloneInfo, categories: Set<String>) {
         val settings = AppSettings(getApplication())
