@@ -42,12 +42,19 @@ android {
     // TDLib is native code, a couple of dozen megabytes for each kind of processor. The
     // universal APK carries all of them and installs anywhere; next to it there is a smaller
     // APK for each kind, for whoever knows which one their device needs.
+    // CI passes -Parm64Only=true so its artifact carries just the arm64-v8a APK.
+    val arm64Only = providers.gradleProperty("arm64Only").map { it.toBoolean() }.getOrElse(false)
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = true
+            if (arm64Only) {
+                include("arm64-v8a")
+                isUniversalApk = false
+            } else {
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 

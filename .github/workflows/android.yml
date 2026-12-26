@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build signed release APKs
+    name: Build signed arm64 release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -65,14 +65,14 @@ jobs:
           keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEY_STORE_PASSWORD" -alias "$ALIAS" >/dev/null
           echo "Signing key restored and verified for alias: $ALIAS"
 
-      - name: Build release APKs
+      - name: Build arm64 release APK
         shell: bash
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease --stacktrace
+          ./gradlew assembleRelease -Parm64Only=true --stacktrace
 
-      - name: Verify APK signatures
+      - name: Verify APK signature
         shell: bash
         run: |
           set -euo pipefail
@@ -80,7 +80,7 @@ jobs:
           shopt -s nullglob
           apks=(app/build/outputs/apk/release/*.apk)
           if [ "${#apks[@]}" -eq 0 ]; then
-            echo "::error::No release APKs were produced"
+            echo "::error::No release APK was produced"
             exit 1
           fi
           for apk in "${apks[@]}"; do
@@ -88,9 +88,9 @@ jobs:
             "$APKSIGNER" verify --verbose --print-certs "$apk" | grep -E 'Verified using|Signer #1 certificate SHA-256 digest'
           done
 
-      - name: Upload release APKs
+      - name: Upload arm64 release APK
         uses: actions/upload-artifact@v7
         with:
           name: APK-Toolbox-release
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
           if-no-files-found: error
