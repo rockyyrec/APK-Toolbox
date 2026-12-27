@@ -7,7 +7,7 @@ import androidx.core.os.LocaleListCompat
  * The language the app is shown in when it is not the system's. The choice is kept by the
  * system, as the app's own language, so it is the same one its settings page for the app shows.
  */
-enum class AppLanguage(val tag: String, val ownName: String) {
+enum class AppLanguage(val tag: String, val ownName: String, val altTag: String = "") {
     /** No choice: whatever the system is set to. */
     SYSTEM("", ""),
     ENGLISH("en", "English"),
@@ -24,13 +24,18 @@ enum class AppLanguage(val tag: String, val ownName: String) {
     ITALIAN("it", "Italiano"),
     POLISH("pl", "Polski"),
     VIETNAMESE("vi", "Tiếng Việt"),
-    INDONESIAN("id", "Bahasa Indonesia"),
+    INDONESIAN("id", "Bahasa Indonesia", "in"),
     UKRAINIAN("uk", "Українська");
 
     /** Makes this the app's language; the screens on show are built again in it. */
     fun apply() {
+        val tags = buildList {
+            add(tag)
+            if (altTag.isNotBlank()) add(altTag)
+        }
         AppCompatDelegate.setApplicationLocales(
-            if (this == SYSTEM) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag),
+            if (this == SYSTEM) LocaleListCompat.getEmptyLocaleList()
+            else LocaleListCompat.forLanguageTags(tags.joinToString(","))
         )
     }
 
@@ -41,7 +46,8 @@ enum class AppLanguage(val tag: String, val ownName: String) {
             if (chosen.isEmpty) return SYSTEM
             val first = chosen[0] ?: return SYSTEM
             return entries.firstOrNull {
-                it != SYSTEM && it.tag == first.toLanguageTag() || it.tag == first.language
+                it != SYSTEM && (it.tag == first.toLanguageTag() || it.tag == first.language ||
+                    it.altTag.isNotBlank() && (it.altTag == first.toLanguageTag() || it.altTag == first.language))
             } ?: SYSTEM
         }
     }
