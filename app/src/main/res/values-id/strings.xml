@@ -297,6 +297,8 @@
     <string name="clone_patch_fix_firebase_cert_hash_note">Mengganti header X-Android-Cert dan hash sidik jari dengan sertifikat klon.</string>
     <string name="clone_patch_override_certificate_pinning">Overide pembatasan sertifikat</string>
     <string name="clone_patch_override_certificate_pinning_note">Menambahkan konfigurasi keamanan jaringan yang memercayai CA pengguna dan menonaktifkan pinning.</string>
+    <string name="clone_patch_custom_network_security_config">Konfigurasi keamanan jaringan khusus</string>
+    <string name="clone_patch_custom_network_security_config_note">Mengganti network-security-config klon: lalu lintas cleartext diizinkan, CA pengguna dan sistem dipercaya.</string>
     <string name="clone_patch_provide_original_certificate">Berikan sertifikat asli</string>
     <string name="clone_patch_provide_original_certificate_note">Membuat aplikasi melihat sertifikat asli melalui metadata.</string>
     <string name="clone_patch_gms_core_support">Dukungan inti GMS</string>

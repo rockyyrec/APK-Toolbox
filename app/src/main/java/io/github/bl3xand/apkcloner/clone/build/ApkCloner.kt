@@ -173,10 +173,17 @@ class ApkCloner(private val context: Context) {
                 val prePatchedManifest: ByteArray = patcher.patch(manifestBytes)
                 val universalManifest = UniversalManifest.apply(prePatchedManifest, patcher.oldPackage, clonePackage, features)
                 val resourceReplacements = mutableMapOf<String, ByteArray>()
-                val manifestWithResources = if (!features.isEmpty || request.hasUniversalPatches) {
+                // Only the network patches touch the network security config: another
+                // universal patch must not silently make the clone trust user CAs.
+                val manifestWithResources = if (
+                    features.networkSecurityConfig || features.customNetworkSecurityConfig ||
+                    features.cleartextTraffic
+                ) {
                     UniversalResources.prepareNetworkSecurityConfig(
                         ZipFile(apk), universalManifest, resourceReplacements,
-                        features.cleartextTraffic,
+                        cleartextTrafficPermitted = features.cleartextTraffic,
+                        trustUserCertificates = features.networkSecurityConfig,
+                        customConfig = features.customNetworkSecurityConfig,
                     )
                 } else universalManifest
 
@@ -362,8 +369,11 @@ class ApkCloner(private val context: Context) {
             gmsAddQueries = gmsQueries,
             gmsMetaData = gmsMetaData,
             networkSecurityConfig = PatchIds.OVERRIDE_CERTIFICATE_PINNING in active,
+            customNetworkSecurityConfig = PatchIds.CUSTOM_NETWORK_SECURITY_CONFIG in active,
             networkSecurityConfigName = "network_security_config",
-            cleartextTraffic = opt.cleartextTraffic,
+            // The custom config permits cleartext itself, whatever the option says.
+            cleartextTraffic = opt.cleartextTraffic ||
+                PatchIds.CUSTOM_NETWORK_SECURITY_CONFIG in active,
             startupHelperApplication = startupHelperApplication,
         )
     }

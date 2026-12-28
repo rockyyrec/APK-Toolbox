@@ -303,6 +303,11 @@ fun Context.clonePatches(): List<ClonePatch> = listOf(
         note = getString(R.string.clone_patch_override_certificate_pinning_note),
     ),
     ClonePatch(
+        id = PatchIds.CUSTOM_NETWORK_SECURITY_CONFIG,
+        label = getString(R.string.clone_patch_custom_network_security_config),
+        note = getString(R.string.clone_patch_custom_network_security_config_note),
+    ),
+    ClonePatch(
         id = PatchIds.PROVIDE_ORIGINAL_CERTIFICATE,
         label = getString(R.string.clone_patch_provide_original_certificate),
         note = getString(R.string.clone_patch_provide_original_certificate_note),

@@ -31,6 +31,9 @@ data class ManifestFeatures(
     val gmsMetaData: Map<String, String> = emptyMap(),
     // overrideCertificatePinning
     val networkSecurityConfig: Boolean = false,
+    // customNetworkSecurityConfig: replace the clone's config with the custom one
+    // (cleartext permitted, user + system trust anchors).
+    val customNetworkSecurityConfig: Boolean = false,
     val networkSecurityConfigName: String = "network_security_config",
     // Cleartext HTTP traffic (http:// instead of https://)
     val cleartextTraffic: Boolean = false,
@@ -42,6 +45,7 @@ data class ManifestFeatures(
             !hideAppIcon && !disableBootStart && !removePairIp && removePermissions.isEmpty() &&
             systemBarsFlags == 0 && toastMessage == null && gmsVendor == null && gmsAddPermissions.isEmpty() &&
             gmsAddQueries.isEmpty() && gmsMetaData.isEmpty() && !networkSecurityConfig &&
+            !customNetworkSecurityConfig &&
             !startupHelperApplication && updatePermissionsOnRename && updateProvidersOnRename &&
             !blockPackageReplaced && !cleartextTraffic
 }

@@ -336,6 +336,9 @@
     <string name="clone_patch_override_certificate_pinning">Override certificate pinning</string>
     <string name="clone_patch_override_certificate_pinning_note">Adds a network-security-config trusting user CAs and disables pinning.</string>
 
+    <string name="clone_patch_custom_network_security_config">Custom network security config</string>
+    <string name="clone_patch_custom_network_security_config_note">Replaces the clone\'s network-security-config: cleartext traffic permitted, user and system CAs trusted.</string>
+
     <string name="clone_patch_provide_original_certificate">Provide original certificate</string>
     <string name="clone_patch_provide_original_certificate_note">Makes the app see the original\'s certificate through metadata.</string>
 
